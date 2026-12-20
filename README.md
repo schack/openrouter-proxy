@@ -90,11 +90,12 @@ The Caddyfile header injection behavior is documented at
 https://caddyserver.com/docs/caddyfile/directives/reverse_proxy.
 
 Dependabot checks Go modules (including indirect dependencies), the Go builder
-image, and GitHub Actions weekly. Routine Go and GitHub Actions updates have a
-21-day cooldown; Dependabot security updates are exempt. Docker Hub sends no
-`Last-Modified` header, so Dependabot cannot date images and opens builder
-image PRs immediately. Check the age of a new image digest before merging, and
-do not enable auto-merge.
+image, and GitHub Actions weekly. Go minor and patch updates share a PR, with
+Caddy releases and security updates handled separately. Routine Go and GitHub
+Actions updates have a 21-day cooldown; Dependabot security updates are exempt.
+Docker Hub sends no `Last-Modified` header, so Dependabot cannot date images
+and opens builder image PRs immediately. Check the age of a new image digest
+before merging, and do not enable auto-merge.
 
 CI lints the Dockerfile, builds the image, scans the final `scratch` image with
 Trivy, validates the Caddy configuration and the injected and removed headers,
