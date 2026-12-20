@@ -10,9 +10,9 @@ so are the `X-Forwarded-For`, `X-Forwarded-Host`, `X-Forwarded-Proto` and
 addresses, the proxy's hostname, or that it runs Caddy. Paths, query strings,
 request bodies, response bodies, and streaming responses are proxied as-is.
 
-The runtime image is built from Caddy's official Alpine image into `scratch`.
-It contains the Caddy binary, system CA certificates, and this configuration,
-not a shell or package manager. CI publishes it to
+The image builds upstream Caddy from the versions in `go.mod` and `go.sum`.
+The `scratch` runtime contains the Caddy binary, system CA certificates, and
+this configuration, without a shell or package manager. CI publishes it to
 `ghcr.io/schack/openrouter-proxy` for `linux/amd64` and `linux/arm64` on every
 merge to `main`, signed with keyless cosign. Caddy-version releases also publish
 a matching version tag, such as `:2.11.7`, and create a GitHub release from the
@@ -89,11 +89,12 @@ or other places where the real key is stored.
 The Caddyfile header injection behavior is documented at
 https://caddyserver.com/docs/caddyfile/directives/reverse_proxy.
 
-Dependabot checks the base image and GitHub Actions weekly. The 21-day cooldown
-only takes effect for GitHub Actions: Docker Hub sends no `Last-Modified`
-header, so Dependabot cannot date images and opens base image PRs immediately.
-Check the age of a new base image digest before merging, and do not enable
-auto-merge.
+Dependabot checks Go modules (including indirect dependencies), the Go builder
+image, and GitHub Actions weekly. Routine Go and GitHub Actions updates have a
+21-day cooldown; Dependabot security updates are exempt. Docker Hub sends no
+`Last-Modified` header, so Dependabot cannot date images and opens builder
+image PRs immediately. Check the age of a new image digest before merging, and
+do not enable auto-merge.
 
 CI lints the Dockerfile, builds the image, scans the final `scratch` image with
 Trivy, validates the Caddy configuration and the injected and removed headers,
@@ -104,7 +105,7 @@ headers with that key, which proves the injection end to end. After those
 checks pass on `main`, CI builds both architectures, pushes `latest` and
 `sha-<commit>` tags, and signs the pushed digest. To make a release, push a
 `vMAJOR.MINOR.PATCH` Git tag on a commit already on `main`, matching the Caddy
-version pinned in `Dockerfile`. CI validates that match, publishes the
+version pinned in `go.mod`. CI checks the built binary's version, publishes the
 corresponding `MAJOR.MINOR.PATCH` image tag, signs the image, and creates a
 GitHub release with generated notes. The commit tag was published when the
 commit was merged to `main`. Release tags do not move `latest`.
