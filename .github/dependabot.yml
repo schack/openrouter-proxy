@@ -16,6 +16,22 @@ updates:
       - dependency-type: all
     cooldown:
       default-days: 21
+    ignore:
+      # Caddy 2.11.9 uses the old HTTP/3 logging API. Revisit on upgrade.
+      - dependency-name: github.com/quic-go/quic-go
+        update-types:
+          - version-update:semver-minor
+      # Smallstep certificates 0.30.2 uses the old JOSE APIs. Remove after
+      # upgrading it to a release compatible with the new crypto stack.
+      - dependency-name: github.com/go-jose/go-jose/v4
+        update-types:
+          - version-update:semver-patch
+      - dependency-name: go.step.sm/crypto
+        update-types:
+          - version-update:semver-minor
+      - dependency-name: github.com/smallstep/cli-utils
+        update-types:
+          - version-update:semver-minor
     groups:
       go-modules:
         applies-to: version-updates
