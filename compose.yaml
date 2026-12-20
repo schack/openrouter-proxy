@@ -12,10 +12,3 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    volumes:
-      - caddy_config:/config
-      - caddy_data:/data
-
-volumes:
-  caddy_config:
-  caddy_data:

@@ -5,27 +5,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: haproxy
+        versions:
+          - ">= 3.5"
     cooldown:
       default-days: 21
-
-  - package-ecosystem: gomod
-    directory: /
-    schedule:
-      interval: weekly
-    allow:
-      - dependency-type: all
-    cooldown:
-      default-days: 21
-    groups:
-      go-modules:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        exclude-patterns:
-          - github.com/caddyserver/caddy/v2
-        update-types:
-          - minor
-          - patch
 
   - package-ecosystem: github-actions
     directory: /
